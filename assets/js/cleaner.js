@@ -41,6 +41,20 @@
   // handful of anchors stay well below this limit.
   var MAX_ALIASES = 50;
 
+  // Kubernetes reads manifests with YAML 1.1 semantics (go-yaml v2):
+  // - a leading-zero integer such as 0644 is octal (420), not decimal 644
+  // - `<<: *anchor` merges the referenced mapping into the current one
+  // Keep CORE_SCHEMA for everything else (dates and yes/no/on/off stay
+  // strings) and add only the YAML 1.1 integer tag plus the merge tag.
+  var LOAD_SCHEMA = null;
+  if (jsyaml) {
+    var baseSchema = jsyaml.CORE_SCHEMA || jsyaml.JSON_SCHEMA;
+    LOAD_SCHEMA =
+      baseSchema && typeof baseSchema.withTags === 'function' && jsyaml.mergeTag && jsyaml.intYaml11Tag
+        ? baseSchema.withTags(jsyaml.mergeTag, jsyaml.intYaml11Tag)
+        : baseSchema;
+  }
+
   var TOOLING_ANNOTATIONS = [
     // kubectl
     'kubectl.kubernetes.io/last-applied-configuration',
@@ -269,7 +283,7 @@
     var parsed;
     try {
       parsed = jsyaml.loadAll(input, {
-        schema: jsyaml.CORE_SCHEMA || jsyaml.JSON_SCHEMA,
+        schema: LOAD_SCHEMA || jsyaml.CORE_SCHEMA || jsyaml.JSON_SCHEMA,
         maxAliases: MAX_ALIASES
       });
     } catch (err) {
