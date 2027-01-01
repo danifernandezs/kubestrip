@@ -9,6 +9,10 @@
   var Cleaner = window.KubestripCleaner;
   var MAX_FILE_BYTES = 10 * 1024 * 1024;
   var COPY_RESET_MS = 1600;
+  // Above this output size, skip syntax spans so the DOM stays small.
+  var HIGHLIGHT_LIMIT = 300000;
+  // Larger inputs use a longer debounce while typing/pasting.
+  var LARGE_INPUT_CHARS = 500000;
 
   function $(id) {
     return document.getElementById(id);
@@ -23,6 +27,7 @@
   var outputErrorColEl = $('outputErrorCol');
   var outputErrorSepEl = $('outputErrorSep');
   var outputErrorMsgEl = $('outputErrorMsg');
+  var outputErrorHintEl = $('outputErrorHint');
   var outputMetaEl = $('outputMeta');
   var inputMetaEl = $('inputMeta');
   var copyBtn = $('copyBtn');
@@ -52,7 +57,9 @@
   var state = {
     filename: null,
     output: '',
-    timer: null
+    timer: null,
+    loadSeq: 0,
+    metaDefault: 'Read-only'
   };
   var copyResetTimer = null;
 
@@ -73,7 +80,7 @@
   }
 
   function highlightValue(raw) {
-    var match = raw.match(/^(\s*)(.*)$/);
+    var match = raw.match(/^([ \t]*)([\s\S]*)$/);
     var lead = match[1];
     var value = match[2];
 
@@ -105,7 +112,7 @@
 
       // Body of a literal/folded block scalar: leave the text alone.
       if (blockParentIndent >= 0) {
-        if (raw.trim() === '') {
+        if (raw === '') {
           out.push('');
           continue;
         }
@@ -122,7 +129,7 @@
         continue;
       }
 
-      var parts = raw.match(/^( *)((?:- +)*)(.*)$/);
+      var parts = raw.match(/^([ \t]*)((?:- +)*)([\s\S]*)$/);
       var indent = parts[1];
       var dashes = parts[2];
       var rest = parts[3];
@@ -137,7 +144,7 @@
       }
 
       var keyMatch = rest.match(
-        /^((?:"(?:[^"\\]|\\.)*")|(?:'(?:[^']|'')*')|(?:[^:#\s][^:#]*?)):(?=\s|$)(.*)$/
+        /^((?:"(?:[^"\\]|\\.)*")|(?:'(?:[^']|'')*')|(?:[^:#\s][^:#]*?)):(?=\s|$)([\s\S]*)$/
       );
 
       if (!keyMatch) {
@@ -153,7 +160,7 @@
         '<span class="yk">' + escapeHtml(key) + '</span>' +
         '<span class="yp">:</span>';
 
-      var afterParts = after.match(/^(\s*)(.*)$/);
+      var afterParts = after.match(/^([ \t]*)([\s\S]*)$/);
       var afterLead = afterParts[1];
       var afterValue = afterParts[2];
 
@@ -206,6 +213,22 @@
     copyLabel.textContent = 'Copy';
   }
 
+  function countLines(text) {
+    var count = 1;
+    for (var i = 0; i < text.length; i++) {
+      var code = text.charCodeAt(i);
+      if (code === 13) {
+        count += 1;
+        if (text.charCodeAt(i + 1) === 10) {
+          i += 1;
+        }
+      } else if (code === 10) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
   function describeInput() {
     var value = inputEl.value;
     if (!value.trim()) {
@@ -213,7 +236,7 @@
       inputMetaEl.title = '';
       return;
     }
-    var lines = value.split(/\r\n|\r|\n/).length;
+    var lines = countLines(value);
     var label = state.filename || 'Pasted YAML';
     inputMetaEl.textContent = label + ' (' + lines + (lines === 1 ? ' line' : ' lines') + ')';
     inputMetaEl.title = label;
@@ -232,11 +255,71 @@
     });
   }
 
-  function hideErrorCode() {
-    outputErrorCodeEl.hidden = true;
-    outputErrorLineEl.hidden = true;
-    outputErrorColEl.hidden = true;
-    outputErrorSepEl.hidden = true;
+  function setOutputMeta(text) {
+    outputMetaEl.textContent = text;
+    outputMetaEl.title = '';
+    outputMetaEl.classList.remove('is-error');
+    state.metaDefault = text;
+  }
+
+  // Non-destructive notice (e.g. a rejected file): keeps the current output.
+  function showFileNotice(metaText, detail) {
+    outputMetaEl.textContent = metaText;
+    outputMetaEl.title = detail || metaText;
+    outputMetaEl.classList.add('is-error');
+  }
+
+  function isTooLargeText(text) {
+    if (text.length <= MAX_FILE_BYTES / 3) {
+      return false;
+    }
+    if (text.length > MAX_FILE_BYTES) {
+      return true;
+    }
+    try {
+      return new Blob([text]).size > MAX_FILE_BYTES;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  // Human wording for sizes just above the limit (10 MiB + 1 byte is not
+  // usefully described as "10.0 MB" next to "limit: 10 MB").
+  function overLimitText(bytes) {
+    var shown = (bytes / (1024 * 1024)).toFixed(1);
+    if (parseFloat(shown) <= 10) {
+      return 'exceeds the 10 MB limit';
+    }
+    return 'is ' + shown + ' MB (limit: 10 MB)';
+  }
+
+  function showErrorState(info) {
+    state.output = '';
+    outputEl.textContent = '';
+
+    var hasLine = info.line != null;
+    var hasCol = info.column != null;
+    var showCode = info.showCode !== false && (hasLine || hasCol);
+
+    outputErrorCodeEl.hidden = !showCode;
+    outputErrorSepEl.hidden = !(hasLine && hasCol);
+    outputErrorLineEl.hidden = !hasLine;
+    outputErrorColEl.hidden = !hasCol;
+    if (hasLine) {
+      outputErrorLineEl.textContent = 'LINE ' + info.line;
+    }
+    if (hasCol) {
+      outputErrorColEl.textContent = 'COL ' + info.column;
+    }
+    outputErrorMsgEl.textContent = info.message;
+    outputErrorHintEl.textContent = info.hint || '';
+
+    outputMetaEl.textContent = info.meta;
+    outputMetaEl.title = '';
+    outputMetaEl.classList.add('is-error');
+    setReadout(0, 0, 0, 'ERROR', 'is-error');
+    setMode('error');
+    resetCopyButton();
   }
 
   /* ------------------------------------------------------------------ */
@@ -245,7 +328,24 @@
 
   function runClean() {
     if (!Cleaner) {
-      showError('Cleaner unavailable', 'The cleanup script failed to load.');
+      showError(
+        'Cleaner unavailable',
+        'The cleanup script failed to load.',
+        'Reload the page.'
+      );
+      return;
+    }
+
+    var text = inputEl.value;
+
+    if (isTooLargeText(text)) {
+      describeInput();
+      var bytes = typeof Blob === 'function' ? new Blob([text]).size : text.length;
+      showError(
+        'Input too large',
+        'This YAML ' + overLimitText(bytes) + '.',
+        'Remove part of the YAML or split it into smaller files.'
+      );
       return;
     }
 
@@ -254,43 +354,46 @@
       options[checkbox.dataset.group] = checkbox.checked;
     });
 
-    var result = Cleaner.clean(inputEl.value, options);
+    var result = Cleaner.clean(text, options);
     describeInput();
     updateCounters(result.byGroup);
-    outputMetaEl.classList.remove('is-error');
 
     if (!result.ok) {
-      var err = result.error || { message: 'Invalid YAML' };
-      var hasLine = err.line != null;
-      var hasCol = err.column != null;
+      var err = result.error || { message: 'Invalid YAML', code: 'parse' };
+      var code = err.code || 'parse';
 
-      state.output = '';
-      outputEl.innerHTML = '';
-
-      outputErrorCodeEl.hidden = !(hasLine || hasCol);
-      outputErrorSepEl.hidden = !(hasLine && hasCol);
-      outputErrorLineEl.hidden = !hasLine;
-      outputErrorColEl.hidden = !hasCol;
-      if (hasLine) {
-        outputErrorLineEl.textContent = 'LINE ' + err.line;
+      if (code === 'serialize') {
+        showErrorState({
+          meta: 'Too large to serialize',
+          message: err.message,
+          hint: 'This manifest is too large for the browser to re-serialize. Try splitting it or trimming large values.',
+          line: null,
+          column: null
+        });
+      } else if (code === 'parser-missing') {
+        showErrorState({
+          meta: 'YAML parser unavailable',
+          message: err.message,
+          hint: 'Reload the page. If the problem persists, the bundled YAML parser failed to load.',
+          line: null,
+          column: null
+        });
+      } else {
+        showErrorState({
+          meta: 'Invalid YAML',
+          message: err.message,
+          hint: 'Fix the YAML in 01 INPUT. Output stays locked until it parses.',
+          line: err.line,
+          column: err.column
+        });
       }
-      if (hasCol) {
-        outputErrorColEl.textContent = 'COL ' + err.column;
-      }
-      outputErrorMsgEl.textContent = err.message;
-
-      outputMetaEl.textContent = 'Invalid YAML';
-      outputMetaEl.classList.add('is-error');
-      setReadout(0, 0, 0, 'ERROR', 'is-error');
-      setMode('error');
-      resetCopyButton();
       return;
     }
 
     if (result.empty) {
       state.output = '';
-      outputEl.innerHTML = '';
-      outputMetaEl.textContent = 'Read-only';
+      outputEl.textContent = '';
+      setOutputMeta('Read-only');
       setReadout(0, 0, 0, 'IDLE', '');
       setMode('empty');
       resetCopyButton();
@@ -298,14 +401,23 @@
     }
 
     state.output = result.output;
-    outputEl.innerHTML = highlightYaml(result.output);
     outputEl.scrollTop = 0;
+    if (result.output.length > HIGHLIGHT_LIMIT) {
+      // Very large output: plain text keeps the DOM small and responsive.
+      outputEl.textContent = result.output;
+    } else {
+      try {
+        outputEl.innerHTML = highlightYaml(result.output);
+      } catch (err) {
+        outputEl.textContent = result.output;
+      }
+    }
 
     if (result.untouched) {
-      outputMetaEl.textContent = 'No Kubernetes objects detected';
+      setOutputMeta('No Kubernetes objects detected');
       setReadout(0, result.docs, 0, 'UNCHANGED', 'is-on');
     } else {
-      outputMetaEl.textContent = result.removed ? 'Cleaned YAML' : 'Already clean';
+      setOutputMeta(result.removed ? 'Cleaned YAML' : 'Already clean');
       setReadout(result.objects, result.docs, result.removed, 'CLEAN', 'is-on');
     }
 
@@ -313,22 +425,22 @@
     resetCopyButton();
   }
 
-  function showError(metaText, message) {
-    state.output = '';
-    outputEl.innerHTML = '';
+  function showError(metaText, message, hint) {
     updateCounters(null);
-    hideErrorCode();
-    outputErrorMsgEl.textContent = message;
-    outputMetaEl.textContent = metaText;
-    outputMetaEl.classList.add('is-error');
-    setReadout(0, 0, 0, 'ERROR', 'is-error');
-    setMode('error');
-    resetCopyButton();
+    showErrorState({
+      meta: metaText,
+      message: message,
+      hint: hint || '',
+      line: null,
+      column: null,
+      showCode: false
+    });
   }
 
   function scheduleClean() {
     clearTimeout(state.timer);
-    state.timer = setTimeout(runClean, 110);
+    var delay = inputEl.value.length > LARGE_INPUT_CHARS ? 300 : 110;
+    state.timer = setTimeout(runClean, delay);
   }
 
   /* ------------------------------------------------------------------ */
@@ -365,7 +477,11 @@
 
   function showCopied() {
     clearTimeout(copyResetTimer);
-    outputMetaEl.classList.remove('is-error');
+    if (outputMetaEl.textContent === 'Copy failed') {
+      outputMetaEl.textContent = state.metaDefault || '';
+      outputMetaEl.classList.remove('is-error');
+      outputMetaEl.title = '';
+    }
     copyBtn.classList.add('is-done');
     copyLabel.textContent = 'Copied';
     copyResetTimer = setTimeout(function () {
@@ -380,17 +496,39 @@
     }
     var text = state.output;
 
+    // A late clipboard promise must not paint "Copied" over newer output.
+    function isCurrent() {
+      return state.output === text;
+    }
+
     function fallback() {
+      if (!isCurrent()) {
+        return;
+      }
       if (legacyCopy(text)) {
-        showCopied();
+        if (isCurrent()) {
+          showCopied();
+        }
       } else {
-        outputMetaEl.textContent = 'Copy failed. Select the output and copy it manually.';
-        outputMetaEl.classList.add('is-error');
+        if (isCurrent()) {
+          resetCopyButton();
+          outputMetaEl.textContent = 'Copy failed';
+          outputMetaEl.title = 'Select the output and copy it manually.';
+          outputMetaEl.classList.add('is-error');
+        }
       }
     }
 
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard.writeText(text).then(showCopied, fallback);
+      try {
+        navigator.clipboard.writeText(text).then(function () {
+          if (isCurrent()) {
+            showCopied();
+          }
+        }, fallback);
+      } catch (err) {
+        fallback();
+      }
     } else {
       fallback();
     }
@@ -433,13 +571,26 @@
       return;
     }
 
+    // Every load (and Clear / manual edit) bumps this sequence; stale reads
+    // (a slow file finishing after a newer one, or after Clear) are ignored.
+    var seq = ++state.loadSeq;
+
     if (file.size > MAX_FILE_BYTES) {
-      var mb = (file.size / (1024 * 1024)).toFixed(1);
-      showError('File too large', 'This file is ' + mb + ' MB. The limit is 10 MB.');
+      showFileNotice('File rejected: too large', 'This file ' + overLimitText(file.size) + '.');
       return;
     }
 
     function onText(text) {
+      if (seq !== state.loadSeq) {
+        return;
+      }
+      if (isTooLargeText(text)) {
+        // Invalid UTF-8 bytes can expand when decoded (U+FFFD is 3 bytes in
+        // UTF-8): reject the file without touching the current output.
+        var decodedBytes = typeof Blob === 'function' ? new Blob([text]).size : text.length;
+        showFileNotice('File rejected: too large', 'The decoded text ' + overLimitText(decodedBytes) + '.');
+        return;
+      }
       clearTimeout(state.timer);
       inputEl.value = text;
       state.filename = file.name;
@@ -448,7 +599,10 @@
     }
 
     function onError() {
-      showError('Could not read file', 'The file could not be read. Check that it is a text .yaml file.');
+      if (seq !== state.loadSeq) {
+        return;
+      }
+      showFileNotice('Could not read file', 'The file could not be read. Check that it is a text .yaml file.');
     }
 
     if (typeof file.text === 'function') {
@@ -533,6 +687,7 @@
   /* ------------------------------------------------------------------ */
 
   inputEl.addEventListener('input', function () {
+    state.loadSeq += 1;
     state.filename = null;
     scheduleClean();
   });
@@ -549,6 +704,7 @@
 
   clearBtn.addEventListener('click', function () {
     clearTimeout(state.timer);
+    state.loadSeq += 1;
     inputEl.value = '';
     state.filename = null;
     runClean();
