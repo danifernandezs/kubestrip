@@ -993,11 +993,93 @@ textarea {
   color: var(--bone-2);
 }
 
-/* ---------- Field notes (static documentation below the instrument) ---------- */
+/* ---------- Brief (compact overview below the instrument) ---------- */
+
+.brief {
+  max-width: 860px;
+  margin: 36px auto 0;
+  padding: 0 4px;
+  color: var(--bone-2);
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+.brief > * {
+  max-width: 76ch;
+}
+
+.brief-kicker {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--signal-bright);
+}
+
+.brief h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2vw, 24px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  color: var(--bone);
+}
+
+.brief p {
+  margin: 0 0 10px;
+}
+
+.brief strong {
+  color: var(--bone);
+}
+
+.brief a,
+.notes a {
+  color: var(--signal-bright);
+  text-underline-offset: 3px;
+}
+
+.brief a:hover,
+.notes a:hover {
+  color: var(--bone);
+}
+
+.brief a:focus-visible,
+.notes a:focus-visible,
+.notes pre:focus-visible,
+.notes-table-wrap:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.brief code,
+.notes code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  color: var(--bone);
+  background: rgba(236, 231, 218, 0.055);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 1px 4px;
+  overflow-wrap: anywhere;
+}
+
+.brief-links {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* ---------- Guide article (clean-kubernetes-yaml/) ---------- */
 
 .notes {
   max-width: 860px;
-  margin: 56px auto 0;
+  margin: 0 auto;
   padding: 0 4px;
   color: var(--bone-2);
   font-size: 14.5px;
@@ -1007,10 +1089,36 @@ textarea {
 .notes > p,
 .notes > ul,
 .notes > ol,
+.notes > h1,
 .notes > h2,
 .notes > h3,
-.notes > h4 {
+.notes > .doc-nav {
   max-width: 76ch;
+}
+
+.doc-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 34px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.doc-nav a {
+  color: var(--signal-bright);
+  text-decoration: none;
+}
+
+.doc-nav a:hover {
+  color: var(--bone);
+  text-decoration: underline;
 }
 
 .notes-kicker {
@@ -1022,28 +1130,28 @@ textarea {
   color: var(--signal-bright);
 }
 
-.notes h2 {
+.notes h1 {
   margin: 0 0 14px;
   font-family: var(--font-display);
-  font-size: clamp(24px, 2.6vw, 32px);
+  font-size: clamp(28px, 3vw, 38px);
   font-weight: 700;
-  line-height: 1.12;
+  line-height: 1.1;
   letter-spacing: -0.01em;
   color: var(--bone);
 }
 
-.notes h3 {
+.notes h2 {
   margin: 36px 0 10px;
   padding-top: 18px;
   border-top: 1px solid var(--rule);
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 650;
   line-height: 1.25;
   color: var(--bone);
 }
 
-.notes h4 {
+.notes h3 {
   margin: 22px 0 6px;
   font-family: var(--font-display);
   font-size: 15.5px;
@@ -1064,32 +1172,6 @@ textarea {
 
 .notes strong {
   color: var(--bone);
-}
-
-.notes a {
-  color: var(--signal-bright);
-  text-underline-offset: 3px;
-}
-
-.notes a:hover {
-  color: var(--bone);
-}
-
-.notes a:focus-visible,
-.notes-table-wrap:focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 2px;
-}
-
-.notes code {
-  font-family: var(--font-mono);
-  font-size: 0.86em;
-  color: var(--bone);
-  background: rgba(236, 231, 218, 0.055);
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  padding: 1px 4px;
-  overflow-wrap: anywhere;
 }
 
 .notes ul,
@@ -1117,6 +1199,30 @@ textarea {
 
 .notes-scroll-hint {
   display: none;
+}
+
+.notes pre {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--panel-2);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--bone);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notes pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: inherit;
+  white-space: inherit;
 }
 
 .notes-table-wrap {
@@ -1301,17 +1407,33 @@ textarea {
     letter-spacing: 0.08em;
   }
 
+  .brief {
+    margin-top: 28px;
+    padding: 0 2px;
+  }
+
+  .brief h2 {
+    font-size: 21px;
+  }
+
+  .brief-links {
+    font-size: 12.5px;
+  }
+
   .notes {
-    margin-top: 40px;
     padding: 0 2px;
     font-size: 14px;
   }
 
-  .notes h2 {
-    font-size: 25px;
+  .doc-nav {
+    margin-bottom: 26px;
   }
 
-  .notes h3 {
+  .notes h1 {
+    font-size: 28px;
+  }
+
+  .notes h2 {
     margin-top: 30px;
     font-size: 18px;
   }

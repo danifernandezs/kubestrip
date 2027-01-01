@@ -13,15 +13,23 @@ Base URL: https://www.danifernandezs.com/kubestrip/
 - Comments are not preserved when Kubernetes objects are cleaned; output is re-serialized. Cleaning is idempotent.
 - License: Apache-2.0. Source: https://github.com/danifernandezs/kubestrip
 
-## Main page
+## Web tool
 
-- [kubestrip web tool](https://www.danifernandezs.com/kubestrip/): live tool and canonical description.
-- [What kubestrip removes](https://www.danifernandezs.com/kubestrip/#what-it-removes): removal groups and supported workload kinds.
-- [How to clean a Kubernetes manifest](https://www.danifernandezs.com/kubestrip/#how-to): steps using kubectl or oc output.
-- [kubestrip vs kubectl-neat and yq](https://www.danifernandezs.com/kubestrip/#compare): honest comparison, including when not to use kubestrip.
-- [Limits and scope](https://www.danifernandezs.com/kubestrip/#limits): what is deliberately kept and what the tool does not validate.
-- [Privacy](https://www.danifernandezs.com/kubestrip/#privacy): what runs in the browser and what never leaves it.
-- [FAQ](https://www.danifernandezs.com/kubestrip/#faq): managedFields, status, privacy, OpenShift, CRDs and alternatives.
+- [kubestrip web tool](https://www.danifernandezs.com/kubestrip/): live tool and canonical entry point.
+
+## Guide
+
+- [How to clean kubectl and oc YAML output](https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/): answer-first guide covering what kubectl and oc add, what to remove and keep, kubestrip, yq, kubectl-neat, verification and FAQ.
+- [What kubectl and oc add to exported YAML](https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/#what-kubectl-adds): server-managed fields and tooling annotations.
+- [What kubestrip removes](https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/#what-kubestrip-removes): removal groups and supported workload kinds.
+- [What is safe to delete and what to keep](https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/#what-to-keep): server metadata, status, annotations, ownership, Service fields and secrets.
+- [Clean YAML in your browser with kubestrip](https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/#browser): steps using kubectl or oc output.
+- [Privacy](https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/#privacy): what runs in the browser and what never leaves it.
+- [Clean YAML with yq](https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/#yq) and [with kubectl-neat](https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/#kubectl-neat): command-line alternatives and their limits.
+- [kubestrip vs kubectl-neat and yq](https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/#compare): honest comparison, including when not to use kubestrip.
+- [How to verify the cleaned manifest](https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/#verify): `kubectl diff` and `--dry-run=server`.
+- [Limits and scope](https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/#limits): what is deliberately kept and what the tool does not validate.
+- [FAQ](https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/#faq): managedFields, status, privacy, OpenShift, CRDs, offline use and alternatives.
 
 ## Documentation and source
 

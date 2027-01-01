@@ -6,6 +6,8 @@ kubestrip is a free, open-source, browser-based YAML cleaner for Kubernetes and 
 
 **Live demo:** <https://www.danifernandezs.com/kubestrip/> (the legacy <https://danifernandezs.github.io/kubestrip/> address redirects there with a 301).
 
+**Guide:** <https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/> — what to remove and keep, `yq` and `kubectl-neat` alternatives, verification and FAQ.
+
 ## Why kubestrip?
 
 `kubectl get -o yaml` and `oc get -o yaml` return the live object: server-managed metadata, the `status` block, tooling annotations and ownership fields. Those describe one running object in one cluster, not the configuration you meant to write. Committed to Git they fill diffs with changes unrelated to yours; copied to another cluster they can carry IDs or addresses that do not exist there.
@@ -160,13 +162,15 @@ const result = clean(yamlText);
 
 - [`llms.txt`](llms.txt) is a short map of this project for agents.
 - [`AGENTS.md`](AGENTS.md) covers the codebase, constraints and invariants for contributors and coding agents.
-- This README is the user documentation; the live tool and field notes are at <https://www.danifernandezs.com/kubestrip/>.
+- This README is the user documentation; the live tool is at <https://www.danifernandezs.com/kubestrip/> and the long-form guide is at <https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/>.
 
 ## Project layout
 
 ```
-index.html              single page: tool + static field notes, classic scripts (works from file://)
-sitemap.xml             single-URL sitemap for the canonical page
+index.html              single page: tool + short overview, classic scripts (works from file://)
+clean-kubernetes-yaml/
+  index.html            static guide: what to remove/keep, alternatives, verification, FAQ
+sitemap.xml             sitemap for the canonical page and the guide
 llms.txt                short project map for AI agents (llms.txt v2.1)
 favicon.svg
 LICENSE                 Apache-2.0

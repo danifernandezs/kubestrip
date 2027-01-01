@@ -15,10 +15,11 @@ Hard constraints:
 
 ## Repository map
 
-- `index.html` — single page: masthead, REMOVE deck (four switches), 01 INPUT / 02 OUTPUT wells, readout strip, drop overlay, screen-reader live region, noscript notice, and the static `.notes` section below the instrument (removal table, how-to, comparison, limits, privacy, FAQ); plus `canonical`, Open Graph/Twitter card meta tags, `rel="describedby"` and JSON-LD (`WebPage`, `WebApplication`, `Person`).
-- `sitemap.xml` — single-URL sitemap for the canonical page (served at `/kubestrip/sitemap.xml`).
-- `llms.txt` — short project map for AI agents (llms.txt v2.1) pointing at the page anchors, README, AGENTS.md and alternatives.
-- `assets/css/styles.css` — Instrument theme and all layout. Tokens at the top; no decorative gradients/glows/blur; single signal orange accent; 0–2px radii; visible focus states. Includes `.notes` documentation styles and the `.mission`/`.lede` reserved heights that protect CLS from the Archivo swap.
+- `index.html` — single page: masthead, REMOVE deck (four switches), 01 INPUT / 02 OUTPUT wells, readout strip, drop overlay, screen-reader live region, noscript notice, and a compact `.brief` overview below the instrument linking to the guide; plus `canonical`, Open Graph/Twitter card meta tags, `rel="describedby"` and JSON-LD (`WebPage`, `WebApplication`, `Person`).
+- `clean-kubernetes-yaml/index.html` — static guide page sharing `assets/css/styles.css` (no app JS): answer-first intro, what kubectl/oc add, what to remove and keep, browser steps, privacy, yq and kubectl-neat, comparison table, verification, limits, FAQ and author byline; own canonical/OG/Twitter tags and JSON-LD (`WebPage`, `TechArticle`, `Person`).
+- `sitemap.xml` — sitemap for the canonical page and the guide (served at `/kubestrip/sitemap.xml`).
+- `llms.txt` — short project map for AI agents (llms.txt v2.1) pointing at the tool, guide anchors, README, AGENTS.md and alternatives.
+- `assets/css/styles.css` — Instrument theme and all layout. Tokens at the top; no decorative gradients/glows/blur; single signal orange accent; 0–2px radii; visible focus states. Includes `.brief` overview styles, `.notes` guide article styles, and the `.mission`/`.lede` reserved heights that protect CLS from the Archivo swap.
 - `assets/social-preview.png` — 1280×640 PNG used by the page's `og:image` / `twitter:image` (absolute URLs on the public site domain). Refresh it if the UI changes noticeably.
 - `assets/js/cleaner.js` — pure cleanup logic. Works as browser global `window.KubestripCleaner` and as a Node CommonJS module (`module.exports`).
 - `assets/js/app.js` — UI wiring: debounced cleaning, readout, typed error states, announcements, copy/download, drag & drop, file loading, YAML highlighter.
@@ -74,7 +75,7 @@ Other rules that must not regress (covered by tests):
 - Palette tokens live at the top of `styles.css`: olive-graphite surfaces (`--bench`, `--panel`, `--panel-2`, `--well`, `--key`), bone text (`--bone`, `--bone-2`, `--muted`), one signal orange (`--signal`), danger only for errors.
 - Rules: no decorative gradients, no glows, no blur; depth via 1px rules and recessed wells; radii 0–2px (LED dots excepted); 1px hairlines; tabular monospace for readouts/YAML; sentence-case English UI copy.
 - Do not reintroduce the previously removed masthead privacy plate or footer title block; do not switch back to pill toggles or generic rounded cards. Keep CSS variables used (no orphans) and responsive rules consistent.
-- The `.notes` section below the instrument is the indexable/citable copy (Field notes). Keep it in Instrument style: prose at a readable measure, hairline rules, recessed table frames, no cards/gradients. On mobile the comparison table scrolls inside a focusable `.notes-table-wrap` region; do not let the page overflow horizontally.
+- The main page must stay tool-first: keep `.brief` to a short answer-first summary plus links. Long-form content (removal table, what to keep, yq/kubectl-neat comparison, verification, limits, privacy, FAQ) lives on `clean-kubernetes-yaml/index.html`, styled with `.notes` in Instrument (prose at a readable measure, hairline rules, recessed table/pre frames, no cards/gradients). On mobile the comparison table scrolls inside a focusable `.notes-table-wrap` region; do not let the page overflow horizontally.
 - The `.mission` (`min-height: 2.7em`) and `.lede` (`min-height: 4.8em`; `6.4em` at ≤390px) reservations compensate for the Archivo webfont swap and keep desktop CLS low. Re-measure CLS (Lighthouse or layout-shift observer) if masthead copy, widths or font sizes change.
 - UI copy is English, concise and action-oriented (“Copy”, “Download .yaml”, “Open file”, “Clear”, “Fix the YAML in 01 INPUT…”). Keep the English `README.md` in sync with behavior, and keep the `.notes` FAQ/comparison/limits aligned with the README.
 
@@ -86,9 +87,9 @@ Other rules that must not regress (covered by tests):
 - Do not add external requests, analytics, CDNs, new runtime dependencies or build tooling.
 - Never commit secrets, tokens, credentials, environment details or personal paths.
 - Update `docs/third-party.md` (versions, licenses, SHA-256) whenever vendored files change, and `README.md` when user-facing behavior changes.
-- Keep `link rel="canonical"`, `og:url`, `og:image`, `twitter:image` and the JSON-LD URLs/`@id`s in `index.html` pointing at the public site domain, and keep `assets/social-preview.png` in sync with the UI.
-- Keep `sitemap.xml` `lastmod`, JSON-LD `dateModified`/`softwareVersion` and the visible “Last reviewed” date consistent; change the dates only for substantive content or release changes, not cosmetic commits.
-- Keep `llms.txt` in sync with the page anchors (`#what-it-removes`, `#how-to`, `#compare`, `#limits`, `#privacy`, `#faq`) and docs links. It is a map for agents, not a ranking lever.
+- Keep `link rel="canonical"`, `og:url`, `og:image`, `twitter:image` and the JSON-LD URLs/`@id`s in `index.html` and `clean-kubernetes-yaml/index.html` pointing at the public site domain (use `../` for shared assets on the guide), and keep `assets/social-preview.png` in sync with the UI. The `Person` `@id` (`https://www.danifernandezs.com/#person`) must match across both pages.
+- Keep `sitemap.xml` `lastmod` (both URLs), JSON-LD `dateModified`/`softwareVersion` and the visible “Last reviewed” dates consistent; change the dates only for substantive content or release changes, not cosmetic commits.
+- Keep `llms.txt` in sync with the guide anchors (`#what-kubectl-adds`, `#what-kubestrip-removes`, `#what-to-keep`, `#browser`, `#privacy`, `#yq`, `#kubectl-neat`, `#compare`, `#verify`, `#limits`, `#faq`) and docs links. It is a map for agents, not a ranking lever.
 - Do not add `FAQPage`/`HowTo` JSON-LD, ratings/reviews, keyword-variant pages, analytics, cookies, CDN scripts or remote requests. The FAQ must stay visible HTML, and the privacy promise (“no runtime network requests”) is a hard constraint.
 - Git: work on `main`; commit messages follow the existing style (`fix(cleaner): …`, `fix(ui): …`, `test: …`, `docs: …`, `style: …`). Do not rewrite history or force-push without explicit approval from the repository owner. Ask before large refactors or scope changes.
 - License: Apache-2.0 for the project; third-party components keep their own licenses (see `docs/third-party.md`).
