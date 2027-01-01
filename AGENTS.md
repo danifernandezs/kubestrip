@@ -15,8 +15,9 @@ Hard constraints:
 
 ## Repository map
 
-- `index.html` — single page: masthead, REMOVE deck (four switches), 01 INPUT / 02 OUTPUT wells, readout strip, drop overlay, screen-reader live region, noscript notice.
+- `index.html` — single page: masthead, REMOVE deck (four switches), 01 INPUT / 02 OUTPUT wells, readout strip, drop overlay, screen-reader live region, noscript notice; plus `canonical`, Open Graph and Twitter card meta tags.
 - `assets/css/styles.css` — Instrument theme and all layout. Tokens at the top; no decorative gradients/glows/blur; single signal orange accent; 0–2px radii; visible focus states.
+- `assets/social-preview.png` — 1280×640 PNG used by the page's `og:image` / `twitter:image` (absolute URLs on the public site domain). Refresh it if the UI changes noticeably.
 - `assets/js/cleaner.js` — pure cleanup logic. Works as browser global `window.KubestripCleaner` and as a Node CommonJS module (`module.exports`).
 - `assets/js/app.js` — UI wiring: debounced cleaning, readout, typed error states, announcements, copy/download, drag & drop, file loading, YAML highlighter.
 - `assets/vendor/` — js-yaml 5.6.2 browser UMD build + source map + license. Do not edit; if it ever changes, update `docs/third-party.md` and its checksums.
@@ -81,5 +82,6 @@ Other rules that must not regress (covered by tests):
 - Do not add external requests, analytics, CDNs, new runtime dependencies or build tooling.
 - Never commit secrets, tokens, credentials, environment details or personal paths.
 - Update `docs/third-party.md` (versions, licenses, SHA-256) whenever vendored files change, and `README.md` when user-facing behavior changes.
+- Keep `link rel="canonical"`, `og:url`, `og:image` and `twitter:image` in `index.html` pointing at the public site domain, and keep `assets/social-preview.png` in sync with the UI.
 - Git: work on `main`; commit messages follow the existing style (`fix(cleaner): …`, `fix(ui): …`, `test: …`, `docs: …`, `style: …`). Do not rewrite history or force-push without explicit approval from the repository owner. Ask before large refactors or scope changes.
 - License: Apache-2.0 for the project; third-party components keep their own licenses (see `docs/third-party.md`).

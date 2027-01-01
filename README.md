@@ -44,6 +44,7 @@ assets/
   css/styles.css        Instrument theme, self-hosted @font-face, drafting grid
   js/cleaner.js         pure cleanup logic (browser global + Node export)
   js/app.js             UI wiring, readout, drag & drop, copy/download, YAML highlighter
+  social-preview.png    1280x640 social card used by the Open Graph / Twitter meta tags
   fonts/                Archivo variable (OFL) + IBM Plex Mono official split woff2 (OFL, RFN "Plex")
   vendor/               js-yaml 5.6.2 browser UMD build + source map (MIT)
 tests/
