@@ -46,7 +46,7 @@ assets/
 
 ## Design notes
 
-The UI follows an **Instrument** direction: an olive-graphite control panel with bone silkscreen text and a single signal orange, ruled 1px lines, squared corners, rocker switches, a tabular readout strip and a technical title block. Type is set in Archivo (variable width and weight) for the interface and IBM Plex Mono for YAML and readouts; both are self-hosted. No gradients, no glows, no blur, no external assets. Everything is plain HTML, CSS and classic scripts; fonts and js-yaml are vendored locally.
+The UI follows an **Instrument** direction: an olive-graphite control panel with bone silkscreen text and a single signal orange, ruled 1px lines, squared corners, rocker switches and a tabular readout strip. Type is set in Archivo (variable width and weight) for the interface and IBM Plex Mono for YAML and readouts; both are self-hosted. No gradients, no glows, no blur, no external assets. Everything is plain HTML, CSS and classic scripts; fonts and js-yaml are vendored locally.
 
 No framework, no bundler, no npm install, no CDN requests at runtime.
 
