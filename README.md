@@ -6,6 +6,8 @@ Paste the output of `kubectl get <resource> -o yaml` or `oc get <resource> -o ya
 
 No backend, no accounts, no uploads: everything runs locally in your browser tab.
 
+**Live demo:** <https://www.danifernandezs.com/kubestrip/> (also served from <https://danifernandezs.github.io/kubestrip/>).
+
 ## Usage
 
 1. Open `index.html` (double-click works — there is no build step and no server required) or serve the folder from any static host.
@@ -13,18 +15,20 @@ No backend, no accounts, no uploads: everything runs locally in your browser tab
 3. Choose what to remove with the switches under **REMOVE** (all four groups are on by default).
 4. **Copy** the result or **Download .yaml**.
 
-Works on any document with `apiVersion` and `kind`, including custom resources (CRDs). Supports multi-document YAML (`---`) and `kind: List` / `*List` (items are cleaned individually), and leaves non-Kubernetes YAML untouched. Invalid YAML is reported with line and column.
+Works on any document with `apiVersion` and `kind`, including custom resources (CRDs). Supports multi-document YAML (`---`) and `kind: List` / `*List` (items are cleaned individually), and leaves non-Kubernetes YAML untouched. Inputs are limited to 10 MB, whether pasted or dropped. Invalid YAML is reported with line and column; oversized or unreadable files are rejected with a notice without discarding the current output.
 
 ## What gets removed
 
 | Switch | Fields |
 | --- | --- |
-| Server metadata | `metadata.managedFields`, `uid`, `resourceVersion`, `generation`, `creationTimestamp`, `selfLink` — on each object and on workload templates (`spec.template.metadata`, CronJob's `spec.jobTemplate.metadata` and `spec.jobTemplate.spec.template.metadata`) |
+| Server metadata | `metadata.managedFields`, `uid`, `resourceVersion`, `generation`, `creationTimestamp`, `selfLink` — on each object and on the templates of these workload kinds: `Deployment`, `DeploymentConfig`, `StatefulSet`, `DaemonSet`, `ReplicaSet`, `ReplicationController`, `Job`, `CronJob` (`spec.template.metadata`; for CronJob also `spec.jobTemplate.metadata` and `spec.jobTemplate.spec.template.metadata`) |
 | Status | top-level `status` block |
 | Tooling annotations | `kubectl.kubernetes.io/last-applied-configuration`, `deployment.kubernetes.io/revision`, `openshift.io/encoded-deployment-config`, `openshift.io/deployment-config.latest-version`, `openshift.io/deployment-config.name`, `openshift.io/deployment.name`, `openshift.io/deployment.phase`, `openshift.io/deployment.replicas`, `openshift.io/deployment.status-reason`, `openshift.io/generated-by`, `openshift.io/scc` |
 | Ownership & lifecycle | `metadata.ownerReferences`, `metadata.finalizers` |
 
-Server metadata is cleaned on each object and inside workload pod templates (`spec.template.metadata`, and CronJob's `jobTemplate` metadata/template); labels, annotations and everything else in a pod template are left intact. Tooling annotations are only removed from top-level `metadata.annotations`. Custom annotations and labels are preserved everywhere else. If removing a group empties `metadata` (or a template's `metadata`), the empty map is removed too. Cleaning is idempotent.
+Server metadata is cleaned on each object and inside the templates of those workload kinds only; other kinds (including CRDs) keep `spec.template` untouched even when they use it for user data. Labels, annotations and everything else in a template are left intact. Tooling annotations are only removed from top-level `metadata.annotations`. Custom annotations and labels are preserved everywhere else. An empty `metadata` or `annotations` map is only removed when this pass actually removed something from it. Cleaning is idempotent.
+
+Kubernetes-style YAML 1.1 semantics are preserved: a leading-zero integer such as `0644` is read as octal (`420`), `<<` merge keys are resolved, and integers beyond 2^53 keep every digit exactly. Pathological alias bombs are capped and legitimate shared mappings stay as anchors/aliases instead of being expanded.
 
 Not included on purpose (semantics can break when copying manifests between clusters): `spec.clusterIP`, `spec.clusterIPs`, `spec.ports[].nodePort`, `spec.healthCheckNodePort`.
 
@@ -42,6 +46,8 @@ assets/
   js/app.js             UI wiring, readout, drag & drop, copy/download, YAML highlighter
   fonts/                Archivo variable (OFL) + IBM Plex Mono official split woff2 (OFL, RFN "Plex")
   vendor/               js-yaml 5.6.2 browser UMD build + source map (MIT)
+tests/
+  cleaner.test.js       Node test suite (node --test, no dependencies)
 ```
 
 ## Design notes
@@ -56,12 +62,10 @@ There is no server to send anything to. YAML text, dropped files, switch state a
 
 ## Tests
 
-The cleanup rules are plain JavaScript and can be exercised with Node:
+The cleanup rules have a Node test suite with no dependencies to install:
 
-```js
-const cleaner = require('./assets/js/cleaner.js');
-const result = cleaner.clean('apiVersion: v1\nkind: Pod\nmetadata:\n  name: web\n  uid: abc\nstatus:\n  phase: Running\n');
-console.log(result.output);
+```sh
+node --test tests/
 ```
 
 ## Credits & licenses
