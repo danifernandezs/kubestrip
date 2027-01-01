@@ -37,6 +37,7 @@
   var openBtn = $('openBtn');
   var fileInput = $('fileInput');
   var workbenchEl = $('workbench');
+  var srStatusEl = $('srStatus');
 
   var roObjectsEl = $('roObjects');
   var roDocsEl = $('roDocs');
@@ -213,6 +214,16 @@
     copyLabel.textContent = 'Copy';
   }
 
+  function announce(message) {
+    if (srStatusEl) {
+      srStatusEl.textContent = message;
+    }
+  }
+
+  function plural(count, word) {
+    return count + ' ' + word + (count === 1 ? '' : 's');
+  }
+
   function countLines(text) {
     var count = 1;
     for (var i = 0; i < text.length; i++) {
@@ -267,6 +278,7 @@
     outputMetaEl.textContent = metaText;
     outputMetaEl.title = detail || metaText;
     outputMetaEl.classList.add('is-error');
+    announce(metaText + '. ' + (detail || ''));
   }
 
   function isTooLargeText(text) {
@@ -317,6 +329,18 @@
     outputMetaEl.textContent = info.meta;
     outputMetaEl.title = '';
     outputMetaEl.classList.add('is-error');
+
+    var spoken = info.meta + '.';
+    if (info.showCode !== false && (hasLine || hasCol)) {
+      if (hasLine) {
+        spoken += ' Line ' + info.line + (hasCol ? ', column ' + info.column : '') + '.';
+      } else if (hasCol) {
+        spoken += ' Column ' + info.column + '.';
+      }
+    }
+    spoken += ' ' + info.message;
+    announce(spoken);
+
     setReadout(0, 0, 0, 'ERROR', 'is-error');
     setMode('error');
     resetCopyButton();
@@ -391,6 +415,9 @@
     }
 
     if (result.empty) {
+      if (state.output) {
+        announce('Output cleared.');
+      }
       state.output = '';
       outputEl.textContent = '';
       setOutputMeta('Read-only');
@@ -416,9 +443,20 @@
     if (result.untouched) {
       setOutputMeta('No Kubernetes objects detected');
       setReadout(0, result.docs, 0, 'UNCHANGED', 'is-on');
+      announce('No Kubernetes objects detected. Output left unchanged.');
     } else {
       setOutputMeta(result.removed ? 'Cleaned YAML' : 'Already clean');
       setReadout(result.objects, result.docs, result.removed, 'CLEAN', 'is-on');
+      announce(
+        (result.removed ? 'Cleaned' : 'Already clean') +
+          ': ' +
+          plural(result.objects, 'object') +
+          ', ' +
+          plural(result.docs, 'document') +
+          ', ' +
+          plural(result.removed, 'field') +
+          ' removed.'
+      );
     }
 
     setMode('ok');
@@ -484,6 +522,7 @@
     }
     copyBtn.classList.add('is-done');
     copyLabel.textContent = 'Copied';
+    announce('Copied to clipboard.');
     copyResetTimer = setTimeout(function () {
       copyBtn.classList.remove('is-done');
       copyLabel.textContent = 'Copy';
@@ -515,6 +554,7 @@
           outputMetaEl.textContent = 'Copy failed';
           outputMetaEl.title = 'Select the output and copy it manually.';
           outputMetaEl.classList.add('is-error');
+          announce('Copy failed. Select the output and copy it manually.');
         }
       }
     }
@@ -666,6 +706,17 @@
 
   window.addEventListener('drop', function (event) {
     if (!isFileDrag(event)) {
+      // Do not let dropped links/text navigate the page; textareas keep
+      // their native text-drop behavior.
+      var target = event.target;
+      var editable =
+        target &&
+        (target.tagName === 'TEXTAREA' ||
+          target.tagName === 'INPUT' ||
+          target.isContentEditable === true);
+      if (!editable) {
+        event.preventDefault();
+      }
       return;
     }
     event.preventDefault();

@@ -12,6 +12,9 @@
 </head>
 <body>
   <main class="page">
+    <noscript>
+      <p class="noscript">kubestrip needs JavaScript to run. The YAML never leaves your browser either way.</p>
+    </noscript>
     <section class="instrument" id="workbench" aria-label="kubestrip instrument">
       <span class="regmark reg-tl" aria-hidden="true"></span>
       <span class="regmark reg-tr" aria-hidden="true"></span>
@@ -30,39 +33,45 @@
           <h1 class="wordmark">KUBESTRIP</h1>
         </div>
         <p class="mission">Strip server noise from Kubernetes and OpenShift YAML.</p>
-        <p class="lede"><span class="lede-line">Paste the output of <code>kubectl get -o yaml</code> or <code>oc get -o yaml</code>.</span> <span class="lede-line">Keep only what belongs in Git.</span></p>
+        <p class="lede"><span class="lede-line">Paste the output of <code>kubectl get &lt;resource&gt; -o yaml</code> or <code>oc get &lt;resource&gt; -o yaml</code>.</span> <span class="lede-line">Keep only what belongs in Git.</span></p>
       </header>
 
       <div class="deck">
         <div class="deck-label" id="deckLabel">REMOVE</div>
         <div class="switches" role="group" aria-labelledby="deckLabel">
-          <label class="switch" title="managedFields, uid, resourceVersion, generation, creationTimestamp, selfLink">
-            <input type="checkbox" data-group="serverMeta" checked>
+          <label class="switch">
+            <input type="checkbox" data-group="serverMeta" checked aria-describedby="hint-serverMeta">
             <span class="rocker" aria-hidden="true"><span class="rocker-knob"></span></span>
             <span class="switch-name">Server metadata</span>
-            <span class="switch-count" data-count="serverMeta" hidden></span>
+            <span class="switch-count" data-count="serverMeta" aria-hidden="true" hidden></span>
           </label>
 
-          <label class="switch" title="The live status block">
-            <input type="checkbox" data-group="status" checked>
+          <label class="switch">
+            <input type="checkbox" data-group="status" checked aria-describedby="hint-status">
             <span class="rocker" aria-hidden="true"><span class="rocker-knob"></span></span>
             <span class="switch-name">Status</span>
-            <span class="switch-count" data-count="status" hidden></span>
+            <span class="switch-count" data-count="status" aria-hidden="true" hidden></span>
           </label>
 
-          <label class="switch" title="kubectl, deployment and OpenShift generated annotations">
-            <input type="checkbox" data-group="annotations" checked>
+          <label class="switch">
+            <input type="checkbox" data-group="annotations" checked aria-describedby="hint-annotations">
             <span class="rocker" aria-hidden="true"><span class="rocker-knob"></span></span>
             <span class="switch-name">Tooling annotations</span>
-            <span class="switch-count" data-count="annotations" hidden></span>
+            <span class="switch-count" data-count="annotations" aria-hidden="true" hidden></span>
           </label>
 
-          <label class="switch" title="ownerReferences and finalizers">
-            <input type="checkbox" data-group="ownership" checked>
+          <label class="switch">
+            <input type="checkbox" data-group="ownership" checked aria-describedby="hint-ownership">
             <span class="rocker" aria-hidden="true"><span class="rocker-knob"></span></span>
             <span class="switch-name">Ownership &amp; lifecycle</span>
-            <span class="switch-count" data-count="ownership" hidden></span>
+            <span class="switch-count" data-count="ownership" aria-hidden="true" hidden></span>
           </label>
+        </div>
+        <div class="sr-only" id="deckHints">
+          <span id="hint-serverMeta">Removes managedFields, uid, resourceVersion, generation, creationTimestamp and selfLink from each object and from workload templates (Deployment, DeploymentConfig, StatefulSet, DaemonSet, ReplicaSet, ReplicationController, Job, CronJob).</span>
+          <span id="hint-status">Removes the top-level status block.</span>
+          <span id="hint-annotations">Removes kubectl, Deployment and OpenShift generated annotations from top-level metadata.annotations.</span>
+          <span id="hint-ownership">Removes metadata.ownerReferences and metadata.finalizers.</span>
         </div>
       </div>
 
@@ -127,10 +136,10 @@
                 <path d="M17 2v11M17 21v11M2 17h11M21 17h11" stroke="currentColor" stroke-width="1"/>
               </svg>
               <p class="empty-title">Nothing cleaned yet</p>
-              <p class="empty-sub">Paste YAML on the left, or drop a .yaml file anywhere.</p>
+              <p class="empty-sub">Paste YAML in 01 INPUT, or drop a .yaml file anywhere.</p>
             </div>
 
-            <div class="output-error" id="outputError" hidden role="alert">
+            <div class="output-error" id="outputError" hidden>
               <p class="error-code" id="outputErrorCode">
                 <span id="outputErrorLine">LINE 5</span>
                 <span class="error-sep" id="outputErrorSep" aria-hidden="true"></span>
@@ -143,7 +152,7 @@
         </section>
       </div>
 
-      <div class="readout" aria-label="Cleaning summary">
+      <div class="readout" role="group" aria-label="Cleaning summary">
         <div class="readout-cell">
           <span class="readout-k">OBJECTS</span>
           <span class="readout-v" id="roObjects">00</span>
@@ -160,7 +169,7 @@
           <span class="readout-k">STATE</span>
           <span class="readout-v readout-state">
             <span class="lamp" id="roLamp" aria-hidden="true"></span>
-            <span id="roState" aria-live="polite">IDLE</span>
+            <span id="roState">IDLE</span>
           </span>
         </div>
       </div>
@@ -171,6 +180,8 @@
       </div>
     </section>
   </main>
+
+  <div id="srStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <input type="file" id="fileInput" accept=".yaml,.yml,.json,.txt,text/yaml,application/yaml,application/json,text/plain" hidden>
 

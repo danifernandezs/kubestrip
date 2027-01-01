@@ -264,6 +264,20 @@ p {
   margin: 0;
 }
 
+/* Visually hidden, still exposed to assistive technology. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 button,
 textarea {
   font: inherit;
@@ -277,6 +291,15 @@ textarea {
   max-width: 1320px;
   margin: 0 auto;
   padding: 28px;
+}
+
+.noscript {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule-strong);
+  background: var(--panel);
+  color: var(--bone-2);
+  font-size: 13.5px;
 }
 
 .instrument {
@@ -614,8 +637,10 @@ textarea {
   background: var(--well);
 }
 
-.well-body:focus-within {
-  box-shadow: inset 0 0 0 1px rgba(242, 98, 42, 0.55);
+.code-input:focus-visible,
+.code-output:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
 }
 
 .code-input,
@@ -1014,6 +1039,25 @@ textarea {
 
   .regmark {
     display: none;
+  }
+
+  /* Leave room for the OUTPUT header (with Copy) in the first mobile viewport. */
+  .well-body {
+    height: clamp(240px, 34vh, 330px);
+  }
+
+  .well-head {
+    flex-wrap: nowrap;
+  }
+
+  .switch {
+    min-height: 42px;
+    padding: 8px 14px;
+  }
+
+  .key,
+  .key-ghost {
+    height: 40px;
   }
 
   .masthead {
