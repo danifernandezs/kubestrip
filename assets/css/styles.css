@@ -383,6 +383,8 @@ textarea {
 .mission {
   margin-top: 16px;
   max-width: 46ch;
+  /* Reserve the two-line Archivo box so the webfont swap does not shift layout. */
+  min-height: 2.7em;
   font-size: clamp(16px, 1.5vw, 19px);
   font-weight: 500;
   line-height: 1.35;
@@ -392,6 +394,8 @@ textarea {
 .lede {
   margin-top: 8px;
   max-width: 68ch;
+  /* Reserve the three-line Archivo box (four lines at <=390px) against font swap. */
+  min-height: 4.8em;
   font-size: 14.5px;
   line-height: 1.6;
   color: var(--bone-2);
@@ -989,6 +993,189 @@ textarea {
   color: var(--bone-2);
 }
 
+/* ---------- Field notes (static documentation below the instrument) ---------- */
+
+.notes {
+  max-width: 860px;
+  margin: 56px auto 0;
+  padding: 0 4px;
+  color: var(--bone-2);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.notes > p,
+.notes > ul,
+.notes > ol,
+.notes > h2,
+.notes > h3,
+.notes > h4 {
+  max-width: 76ch;
+}
+
+.notes-kicker {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--signal-bright);
+}
+
+.notes h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--bone);
+}
+
+.notes h3 {
+  margin: 36px 0 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--bone);
+}
+
+.notes h4 {
+  margin: 22px 0 6px;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--bone);
+}
+
+.notes p {
+  margin: 0 0 14px;
+}
+
+.notes-lead {
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--bone);
+}
+
+.notes strong {
+  color: var(--bone);
+}
+
+.notes a {
+  color: var(--signal-bright);
+  text-underline-offset: 3px;
+}
+
+.notes a:hover {
+  color: var(--bone);
+}
+
+.notes a:focus-visible,
+.notes-table-wrap:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.notes code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  color: var(--bone);
+  background: rgba(236, 231, 218, 0.055);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 1px 4px;
+  overflow-wrap: anywhere;
+}
+
+.notes ul,
+.notes ol {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+
+.notes li + li {
+  margin-top: 6px;
+}
+
+.notes li::marker {
+  color: var(--muted);
+}
+
+.notes-byline {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.notes-scroll-hint {
+  display: none;
+}
+
+.notes-table-wrap {
+  margin: 16px 0 18px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--panel-2);
+}
+
+.notes-table-wrap--wide table {
+  min-width: 720px;
+}
+
+.notes table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.notes thead th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--panel);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+
+.notes tbody th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+  vertical-align: top;
+  color: var(--bone);
+}
+
+.notes tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.notes tbody tr:last-child th,
+.notes tbody tr:last-child td {
+  border-bottom: 0;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1024px) {
@@ -1112,6 +1299,48 @@ textarea {
 
   .readout-k {
     letter-spacing: 0.08em;
+  }
+
+  .notes {
+    margin-top: 40px;
+    padding: 0 2px;
+    font-size: 14px;
+  }
+
+  .notes h2 {
+    font-size: 25px;
+  }
+
+  .notes h3 {
+    margin-top: 30px;
+    font-size: 18px;
+  }
+
+  .notes-lead {
+    font-size: 15.5px;
+  }
+
+  .notes-scroll-hint {
+    display: block;
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .notes thead th,
+  .notes tbody th,
+  .notes tbody td {
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 390px) {
+  .lede {
+    min-height: 6.4em;
   }
 }
 

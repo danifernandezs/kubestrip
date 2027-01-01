@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>kubestrip — strip the noise from Kubernetes &amp; OpenShift YAML</title>
-  <meta name="description" content="Paste YAML from kubectl or oc -o yaml and get a clean manifest: managedFields, status, uid, creationTimestamp and other server noise removed. Runs entirely in your browser.">
+  <title>kubestrip — Clean Kubernetes &amp; OpenShift YAML</title>
+  <meta name="description" content="Clean Kubernetes &amp; OpenShift YAML from kubectl or oc -o yaml: remove managedFields, status, uid and server noise. Free, open source, in your browser.">
   <meta name="theme-color" content="#11130F">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://www.danifernandezs.com/kubestrip/">
+  <link rel="describedby" type="text/plain" href="https://www.danifernandezs.com/kubestrip/llms.txt">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="kubestrip">
-  <meta property="og:title" content="kubestrip — strip the noise from Kubernetes &amp; OpenShift YAML">
-  <meta property="og:description" content="Paste YAML from kubectl or oc -o yaml and get a clean manifest: managedFields, status, uid, creationTimestamp and other server noise removed. Runs entirely in your browser.">
+  <meta property="og:title" content="kubestrip — Clean Kubernetes &amp; OpenShift YAML">
+  <meta property="og:description" content="Clean Kubernetes &amp; OpenShift YAML from kubectl or oc -o yaml: remove managedFields, status, uid and server noise. Free, open source, in your browser.">
   <meta property="og:url" content="https://www.danifernandezs.com/kubestrip/">
   <meta property="og:image" content="https://www.danifernandezs.com/kubestrip/assets/social-preview.png">
   <meta property="og:image:type" content="image/png">
@@ -19,12 +20,71 @@
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="kubestrip Instrument UI: a noisy Kubernetes DeploymentConfig in the input pane, the cleaned manifest in the output pane, readout showing CLEAN.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="kubestrip — strip the noise from Kubernetes &amp; OpenShift YAML">
-  <meta name="twitter:description" content="Paste YAML from kubectl or oc -o yaml and get a clean manifest: managedFields, status, uid, creationTimestamp and other server noise removed. Runs entirely in your browser.">
+  <meta name="twitter:title" content="kubestrip — Clean Kubernetes &amp; OpenShift YAML">
+  <meta name="twitter:description" content="Clean Kubernetes &amp; OpenShift YAML from kubectl or oc -o yaml: remove managedFields, status, uid and server noise. Free, open source, in your browser.">
   <meta name="twitter:image" content="https://www.danifernandezs.com/kubestrip/assets/social-preview.png">
   <meta name="twitter:image:alt" content="kubestrip Instrument UI: a noisy Kubernetes DeploymentConfig in the input pane, the cleaned manifest in the output pane, readout showing CLEAN.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://www.danifernandezs.com/kubestrip/#webpage",
+        "url": "https://www.danifernandezs.com/kubestrip/",
+        "name": "kubestrip — Clean Kubernetes & OpenShift YAML",
+        "description": "Clean Kubernetes & OpenShift YAML from kubectl or oc -o yaml: remove managedFields, status, uid and server noise. Free, open source, in your browser.",
+        "inLanguage": "en",
+        "dateModified": "2027-01-01",
+        "mainEntity": { "@id": "https://www.danifernandezs.com/kubestrip/#app" }
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://www.danifernandezs.com/kubestrip/#app",
+        "name": "kubestrip",
+        "url": "https://www.danifernandezs.com/kubestrip/",
+        "description": "Browser-based cleaner for YAML exported with kubectl or oc. Removes metadata.managedFields, status, server metadata, tooling annotations, ownerReferences and finalizers; nothing is uploaded.",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "Kubernetes & OpenShift YAML cleaner",
+        "operatingSystem": "Any modern web browser",
+        "browserRequirements": "Requires JavaScript. No runtime network requests after the page loads.",
+        "isAccessibleForFree": true,
+        "softwareVersion": "1.0.0",
+        "datePublished": "2027-01-01",
+        "dateModified": "2027-01-01",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "screenshot": "https://www.danifernandezs.com/kubestrip/assets/social-preview.png",
+        "sameAs": ["https://github.com/danifernandezs/kubestrip"],
+        "featureList": [
+          "Removes server metadata on objects and supported workload templates (managedFields, uid, resourceVersion, generation, creationTimestamp, selfLink)",
+          "Removes the top-level status block",
+          "Removes listed kubectl, Deployment and OpenShift tooling annotations from top-level metadata.annotations",
+          "Removes metadata.ownerReferences and metadata.finalizers",
+          "Cleans multi-document YAML and List objects",
+          "Runs entirely in the browser; no uploads, accounts, cookies or tracking"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": 0,
+          "priceCurrency": "USD"
+        },
+        "author": { "@id": "https://www.danifernandezs.com/#person" },
+        "maintainer": { "@id": "https://www.danifernandezs.com/#person" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://www.danifernandezs.com/#person",
+        "name": "Daniel Fernández Santos",
+        "url": "https://www.danifernandezs.com/",
+        "jobTitle": "Platform Engineer",
+        "knowsAbout": ["Kubernetes", "OpenShift", "GitOps", "Platform Engineering"],
+        "sameAs": ["https://github.com/danifernandezs"]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <main class="page">
@@ -194,6 +254,111 @@
         <p class="drop-title">Drop to load YAML</p>
         <p class="drop-sub">The file never leaves your browser.</p>
       </div>
+    </section>
+
+    <section class="notes" id="about" aria-labelledby="about-title">
+      <p class="notes-kicker">FIELD NOTES</p>
+      <h2 id="about-title">Clean kubectl and oc YAML in your browser</h2>
+
+      <p class="notes-lead"><strong>kubestrip is a free, open-source YAML cleaner for Kubernetes and OpenShift.</strong> Paste the output of <code>kubectl get &lt;resource&gt; -o yaml</code> or <code>oc get &lt;resource&gt; -o yaml</code> and get a readable manifest without server-generated noise. It runs entirely in your browser: no install, no account, no upload.</p>
+
+      <p>Output from <code>kubectl get -o yaml</code> is verbose: <code>managedFields</code> can run for dozens of lines, <code>status</code> describes the live object rather than what you declared, and tooling annotations add more. kubestrip removes those fields so the result is easier to review, commit, share or re-apply. You choose which groups to remove; all four are on by default.</p>
+
+      <p class="notes-byline">Built by <a href="https://www.danifernandezs.com/" rel="author">Daniel Fernández Santos</a>, a platform engineer working with Kubernetes and OpenShift. Source on <a href="https://github.com/danifernandezs/kubestrip">GitHub</a> under Apache-2.0. Last reviewed: <time datetime="2027-01-01">January 1, 2027</time>.</p>
+
+      <h3 id="what-it-removes">What kubestrip removes</h3>
+      <div class="notes-table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Group</th><th scope="col">What it removes</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Server metadata</th>
+              <td><code>metadata.managedFields</code>, <code>uid</code>, <code>resourceVersion</code>, <code>generation</code>, <code>creationTimestamp</code> and <code>selfLink</code> on each object and on supported workload templates.</td>
+            </tr>
+            <tr>
+              <th scope="row">Status</th>
+              <td>The top-level <code>status</code> block.</td>
+            </tr>
+            <tr>
+              <th scope="row">Tooling annotations</th>
+              <td>Listed kubectl, Deployment and OpenShift annotations from top-level <code>metadata.annotations</code>, including <code>kubectl.kubernetes.io/last-applied-configuration</code>, <code>deployment.kubernetes.io/revision</code> and OpenShift-generated annotations such as <code>openshift.io/encoded-deployment-config</code> and <code>openshift.io/scc</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">Ownership &amp; lifecycle</th>
+              <td><code>metadata.ownerReferences</code> and <code>metadata.finalizers</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Server metadata is cleaned on each object and inside the templates of eight workload kinds: Deployment, DeploymentConfig, StatefulSet, DaemonSet, ReplicaSet, ReplicationController, Job and CronJob. Labels, custom annotations and the rest of each template stay.</p>
+
+      <h3 id="how-to">How to clean a Kubernetes manifest</h3>
+      <ol>
+        <li>Copy the output of <code>kubectl get deployment web -n demo -o yaml</code> or <code>oc get deploymentconfig web -n demo -o yaml</code>.</li>
+        <li>Paste it into <strong>01 INPUT</strong>, or drop a <code>.yaml</code> file anywhere on the page (up to 10 MB).</li>
+        <li>Keep or change the four groups under <strong>REMOVE</strong>. All are on by default.</li>
+        <li>Choose <strong>Copy</strong> or <strong>Download .yaml</strong>. Review the diff before committing or applying the manifest.</li>
+      </ol>
+      <p>Newer <code>kubectl</code> releases may omit <code>managedFields</code> by default; pass <code>--show-managed-fields</code> when you need to see them.</p>
+
+      <h3 id="compare">kubestrip vs kubectl-neat and yq</h3>
+      <p><a href="https://github.com/itaysk/kubectl-neat">kubectl-neat</a> and <a href="https://github.com/mikefarah/yq">yq</a> are better choices when the job belongs in a terminal pipeline. kubestrip is for the case where you want a clean manifest quickly, without installing anything or sending cluster YAML to a server.</p>
+      <p class="notes-scroll-hint" aria-hidden="true">Scroll the table sideways to see every column.</p>
+      <div class="notes-table-wrap notes-table-wrap--wide" role="region" aria-label="Comparison of kubestrip, kubectl-neat and yq" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Criterion</span></th><th scope="col">kubestrip</th><th scope="col">kubectl-neat</th><th scope="col">yq</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Form</th><td>Browser tool; no install</td><td>kubectl plugin and standalone CLI</td><td>Command-line YAML/JSON processor</td></tr>
+            <tr><th scope="row">Removes managedFields, status and server metadata</th><td>Yes</td><td>Yes</td><td>Only with expressions you write</td></tr>
+            <tr><th scope="row">Removes fields defaulted by Kubernetes</th><td>No, kept on purpose</td><td>Yes; uses Kubernetes defaulting code</td><td>Only if you script it</td></tr>
+            <tr><th scope="row">OpenShift tooling annotations</th><td>Yes; listed keys</td><td>Not documented as OpenShift-specific; check output</td><td>Manual</td></tr>
+            <tr><th scope="row">Per-group switches</th><td>Yes; four groups</td><td>No group toggles documented</td><td>Not applicable</td></tr>
+            <tr><th scope="row">Release / status</th><td>v1.0.0, January 2027</td><td>Author describes it as unmaintained and feature-complete; latest release v2.0.4, July 2024</td><td>General-purpose project, actively maintained</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="limits">Limits and scope</h3>
+      <ul>
+        <li><strong>Defaults and cluster-specific values are kept.</strong> <code>spec.clusterIP</code>, <code>spec.clusterIPs</code>, <code>spec.ports[].nodePort</code> and <code>spec.healthCheckNodePort</code> are not removed, because copying those between clusters can break service routing. Fields defaulted by the API server are not detected or removed.</li>
+        <li><strong>Only listed annotations are removed</strong>, and only from top-level <code>metadata.annotations</code>. Custom annotations and labels survive.</li>
+        <li><strong>Comments are not preserved</strong> when a Kubernetes object is cleaned: kubestrip parses and re-serializes the YAML. Non-Kubernetes YAML is returned unchanged.</li>
+        <li><strong>Inputs are capped at 10 MB.</strong> Invalid YAML is reported with line and column, but kubestrip is not a Kubernetes schema validator, admission checker or linter.</li>
+        <li><strong>Independent project.</strong> kubestrip is not affiliated with or endorsed by the Kubernetes project, the CNCF, Red Hat or OpenShift.</li>
+      </ul>
+
+      <h3 id="privacy">Private by design, open source by default</h3>
+      <p>kubestrip is a static page: YAML is parsed and cleaned in your browser tab and is never uploaded. There are no accounts, cookies, analytics or runtime network requests. The page is loaded from the web, or you can open a local copy of <code>index.html</code>. Source code, tests and field rules are on <a href="https://github.com/danifernandezs/kubestrip">GitHub</a> under Apache-2.0.</p>
+
+      <h3 id="faq">FAQ</h3>
+
+      <h4>What is kubestrip?</h4>
+      <p>kubestrip is a free, open-source web tool that cleans YAML from <code>kubectl get ... -o yaml</code> and <code>oc get ... -o yaml</code>. It removes server-generated metadata, status, listed tooling annotations and ownership fields so a manifest is easier to commit, share or re-apply. It runs entirely in your browser.</p>
+
+      <h4>How do I remove managedFields and status from kubectl YAML?</h4>
+      <p>Paste the command output into kubestrip with <strong>Server metadata</strong> and <strong>Status</strong> enabled; both are on by default. Then choose <strong>Copy</strong> or <strong>Download .yaml</strong>. The cleaned output omits <code>metadata.managedFields</code>, the top-level <code>status</code> block, <code>uid</code>, <code>resourceVersion</code>, <code>generation</code>, <code>creationTimestamp</code>, <code>selfLink</code> and the same metadata fields inside supported workload templates.</p>
+
+      <h4>Does kubestrip upload my YAML?</h4>
+      <p>No. kubestrip is static HTML, CSS and JavaScript. Cleaning happens in the browser tab: there is no backend, account, analytics, cookie or runtime network request. The page itself is loaded from the web, or you can open a local copy of <code>index.html</code>.</p>
+
+      <h4>Is kubestrip the same as kubectl-neat?</h4>
+      <p>No. <a href="https://github.com/itaysk/kubectl-neat">kubectl-neat</a> is a kubectl plugin and CLI; kubestrip is a browser tool. kubectl-neat also removes fields defaulted by Kubernetes, and its author describes the project as unmaintained and feature-complete (latest release v2.0.4, July 2024). kubestrip does not de-default; it removes the four groups listed above. Use kubectl-neat or yq in CI pipelines, and kubestrip when you want no install and no upload.</p>
+
+      <h4>Does kubestrip remove clusterIP, nodePort or defaulted fields?</h4>
+      <p>No, deliberately. <code>spec.clusterIP</code>, <code>spec.clusterIPs</code>, <code>spec.ports[].nodePort</code>, <code>spec.healthCheckNodePort</code> and defaulted values are left in place. Edit them manually or use kubectl-neat or yq if you need that behavior.</p>
+
+      <h4>Does kubestrip work with OpenShift, CRDs and multi-document YAML?</h4>
+      <p>Yes. It cleans any YAML document with both <code>apiVersion</code> and <code>kind</code>, including custom resources. It supports <code>---</code> multi-document input and <code>kind: List</code> / <code>*List</code>, and leaves non-Kubernetes YAML unchanged. Server metadata is cleaned in pod and job templates only for the eight supported workload kinds. Comments are not preserved in cleaned Kubernetes objects because the tool parses and re-serializes YAML.</p>
+
+      <h4>Is kubestrip a Kubernetes validator or linter?</h4>
+      <p>No. It parses YAML, reports syntax errors with line and column, and rejects invalid or oversized input. It does not validate Kubernetes schemas, admission policies, deprecated APIs or best practices. Review the output before applying it to a cluster.</p>
+
+      <h4>Is kubestrip free and open source?</h4>
+      <p>Yes. It is free to use, requires no account, and its source is available under Apache-2.0 at <a href="https://github.com/danifernandezs/kubestrip">github.com/danifernandezs/kubestrip</a>. kubestrip is an independent project, not affiliated with or endorsed by the Kubernetes project, the CNCF, Red Hat or OpenShift.</p>
     </section>
   </main>
 

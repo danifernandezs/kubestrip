@@ -1,12 +1,16 @@
 # kubestrip
 
-**Strip the noise from Kubernetes & OpenShift YAML — right in your browser.**
+**Clean Kubernetes & OpenShift YAML from `kubectl` or `oc` in your browser.**
 
-Paste the output of `kubectl get <resource> -o yaml` or `oc get <resource> -o yaml` and get back a clean manifest you can commit, share or re-apply. `managedFields`, `status`, `uid`, `creationTimestamp`, `resourceVersion` and other server-generated noise are removed automatically.
+kubestrip is a free, open-source, browser-based YAML cleaner for Kubernetes and OpenShift. Paste the output of `kubectl get <resource> -o yaml` or `oc get <resource> -o yaml` and get back a clean manifest you can commit, share or re-apply: `managedFields`, `status`, `uid`, `creationTimestamp`, `resourceVersion` and other server-generated noise are removed. It runs entirely in your browser — no backend, no accounts, no uploads, no analytics, no cookies.
 
-No backend, no accounts, no uploads: everything runs locally in your browser tab.
+**Live demo:** <https://www.danifernandezs.com/kubestrip/> (the legacy <https://danifernandezs.github.io/kubestrip/> address redirects there with a 301).
 
-**Live demo:** <https://www.danifernandezs.com/kubestrip/> (also served from <https://danifernandezs.github.io/kubestrip/>).
+## Why kubestrip?
+
+`kubectl get -o yaml` and `oc get -o yaml` return the live object: server-managed metadata, the `status` block, tooling annotations and ownership fields. Those describe one running object in one cluster, not the configuration you meant to write. Committed to Git they fill diffs with changes unrelated to yours; copied to another cluster they can carry IDs or addresses that do not exist there.
+
+kubestrip removes the four groups below and leaves labels, custom annotations, selectors, spec and deliberately kept cluster fields (`clusterIP`, `nodePort`, …) alone. It works on any document with `apiVersion` and `kind`, including CRDs, multi-document YAML and `kind: List`, and it covers OpenShift tooling annotations as well as kubectl ones.
 
 ## Usage
 
@@ -16,6 +20,58 @@ No backend, no accounts, no uploads: everything runs locally in your browser tab
 4. **Copy** the result or **Download .yaml**.
 
 Works on any document with `apiVersion` and `kind`, including custom resources (CRDs). Supports multi-document YAML (`---`) and `kind: List` / `*List` (items are cleaned individually), and leaves non-Kubernetes YAML untouched. Inputs are limited to 10 MB, whether pasted or dropped. Invalid YAML is reported with line and column; oversized or unreadable files are rejected with a notice without discarding the current output.
+
+## Example: a noisy Service, cleaned
+
+Before:
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: demo
+  uid: 0d8f6c1e-0000-0000-0000-000000000000
+  resourceVersion: "12345"
+  creationTimestamp: "2026-01-01T00:00:00Z"
+  managedFields:
+  - manager: kubectl-client-side-apply
+    operation: Update
+    apiVersion: v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec: {}
+spec:
+  selector:
+    app: web
+  ports:
+  - port: 80
+    targetPort: 8080
+    nodePort: 31234
+  clusterIP: 10.96.12.34
+status:
+  loadBalancer: {}
+```
+
+After:
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: demo
+spec:
+  selector:
+    app: web
+  ports:
+  - port: 80
+    targetPort: 8080
+    nodePort: 31234
+  clusterIP: 10.96.12.34
+```
+
+The cleaned output removes five fields and keeps `nodePort` and `clusterIP` on purpose.
 
 ## What gets removed
 
@@ -28,14 +84,90 @@ Works on any document with `apiVersion` and `kind`, including custom resources (
 
 Server metadata is cleaned on each object and inside the templates of those workload kinds only; other kinds (including CRDs) keep `spec.template` untouched even when they use it for user data. Labels, annotations and everything else in a template are left intact. Tooling annotations are only removed from top-level `metadata.annotations`. Custom annotations and labels are preserved everywhere else. An empty `metadata` or `annotations` map is only removed when this pass actually removed something from it. Cleaning is idempotent.
 
+Newer `kubectl` releases may omit `managedFields` by default; pass `--show-managed-fields` when you need to see them.
+
 Kubernetes-style YAML 1.1 semantics are preserved: a leading-zero integer such as `0644` is read as octal (`420`), `<<` merge keys are resolved, and integers beyond 2^53 keep every digit exactly. Pathological alias bombs are capped and legitimate shared mappings stay as anchors/aliases instead of being expanded.
 
-Not included on purpose (semantics can break when copying manifests between clusters): `spec.clusterIP`, `spec.clusterIPs`, `spec.ports[].nodePort`, `spec.healthCheckNodePort`.
+## kubestrip vs kubectl-neat and yq
+
+[`kubectl-neat`](https://github.com/itaysk/kubectl-neat) and [`yq`](https://github.com/mikefarah/yq) are better choices when the job belongs in a terminal pipeline. kubestrip is for the case where you want a clean manifest quickly, without installing anything or sending cluster YAML to a server.
+
+| | kubestrip | kubectl-neat | yq |
+| --- | --- | --- | --- |
+| Form | Browser tool; no install | kubectl plugin and standalone CLI | Command-line YAML/JSON processor |
+| Removes managedFields, status and server metadata | Yes | Yes | Only with expressions you write |
+| Removes fields defaulted by Kubernetes | No, kept on purpose | Yes; uses Kubernetes defaulting code | Only if you script it |
+| OpenShift tooling annotations | Yes; listed keys | Not documented as OpenShift-specific; check output | Manual |
+| Per-group switches | Yes; four groups | No group toggles documented | Not applicable |
+| Release / status | v1.0.0, January 2027 | Author describes it as unmaintained and feature-complete; latest release v2.0.4, July 2024 | General-purpose project, actively maintained |
+
+## Limits and scope
+
+- **Defaults and cluster-specific values are kept.** `spec.clusterIP`, `spec.clusterIPs`, `spec.ports[].nodePort` and `spec.healthCheckNodePort` are not removed, because copying those between clusters can break service routing. Fields defaulted by the API server are not detected or removed.
+- **Only listed annotations are removed**, and only from top-level `metadata.annotations`. Custom annotations and labels survive.
+- **Comments are not preserved** when a Kubernetes object is cleaned: kubestrip parses and re-serializes the YAML. Non-Kubernetes YAML is returned unchanged.
+- **Inputs are capped at 10 MB.** Invalid YAML is reported with line and column, but kubestrip is not a Kubernetes schema validator, admission checker or linter.
+- **Independent project.** kubestrip is not affiliated with or endorsed by the Kubernetes project, the CNCF, Red Hat or OpenShift.
+
+## FAQ
+
+### What is kubestrip?
+
+kubestrip is a free, open-source web tool that cleans YAML from `kubectl get ... -o yaml` and `oc get ... -o yaml`. It removes server-generated metadata, status, listed tooling annotations and ownership fields so a manifest is easier to commit, share or re-apply. It runs entirely in your browser.
+
+### How do I remove managedFields and status from kubectl YAML?
+
+Paste the command output into kubestrip with **Server metadata** and **Status** enabled; both are on by default. Then choose **Copy** or **Download .yaml**. The cleaned output omits `metadata.managedFields`, the top-level `status` block, `uid`, `resourceVersion`, `generation`, `creationTimestamp`, `selfLink` and the same metadata fields inside supported workload templates.
+
+### Does kubestrip upload my YAML?
+
+No. kubestrip is static HTML, CSS and JavaScript. Cleaning happens in the browser tab: there is no backend, account, analytics, cookie or runtime network request. The page itself is loaded from the web, or you can open a local copy of `index.html`.
+
+### Is kubestrip the same as kubectl-neat?
+
+No. [`kubectl-neat`](https://github.com/itaysk/kubectl-neat) is a kubectl plugin and CLI; kubestrip is a browser tool. kubectl-neat also removes fields defaulted by Kubernetes, and its author describes the project as unmaintained and feature-complete (latest release v2.0.4, July 2024). kubestrip does not de-default; it removes the four groups listed above. Use kubectl-neat or yq in CI pipelines, and kubestrip when you want no install and no upload.
+
+### Does kubestrip remove clusterIP, nodePort or defaulted fields?
+
+No, deliberately. `spec.clusterIP`, `spec.clusterIPs`, `spec.ports[].nodePort`, `spec.healthCheckNodePort` and defaulted values are left in place. Edit them manually or use kubectl-neat or yq if you need that behavior.
+
+### Does kubestrip work with OpenShift, CRDs and multi-document YAML?
+
+Yes. It cleans any YAML document with both `apiVersion` and `kind`, including custom resources. It supports `---` multi-document input and `kind: List` / `*List`, and leaves non-Kubernetes YAML unchanged. Server metadata is cleaned in pod and job templates only for the eight supported workload kinds. Comments are not preserved in cleaned Kubernetes objects because the tool parses and re-serializes YAML.
+
+### Is kubestrip a Kubernetes validator or linter?
+
+No. It parses YAML, reports syntax errors with line and column, and rejects invalid or oversized input. It does not validate Kubernetes schemas, admission policies, deprecated APIs or best practices. Review the output before applying it to a cluster.
+
+### Is kubestrip free and open source?
+
+Yes. It is free to use, requires no account, and its source is available under Apache-2.0 at <https://github.com/danifernandezs/kubestrip>. kubestrip is an independent project, not affiliated with or endorsed by the Kubernetes project, the CNCF, Red Hat or OpenShift.
+
+### Does kubestrip work offline?
+
+Yes. Open `index.html` from a local copy (double-click works — no build step or server required). The published page must be loaded once in the normal way; the tool itself makes no network requests.
+
+### Can I use the cleaner from Node?
+
+Yes. `assets/js/cleaner.js` exports `clean()` in Node; the browser-only UI is not involved.
+
+```js
+const { clean } = require('./assets/js/cleaner.js');
+const result = clean(yamlText);
+```
+
+## For AI assistants and agents
+
+- [`llms.txt`](llms.txt) is a short map of this project for agents.
+- [`AGENTS.md`](AGENTS.md) covers the codebase, constraints and invariants for contributors and coding agents.
+- This README is the user documentation; the live tool and field notes are at <https://www.danifernandezs.com/kubestrip/>.
 
 ## Project layout
 
 ```
-index.html              single page, classic scripts (works from file://)
+index.html              single page: tool + static field notes, classic scripts (works from file://)
+sitemap.xml             single-URL sitemap for the canonical page
+llms.txt                short project map for AI agents (llms.txt v2.1)
 favicon.svg
 LICENSE                 Apache-2.0
 docs/

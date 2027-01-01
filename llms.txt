@@ -1,0 +1,35 @@
+# kubestrip
+
+> kubestrip is a free, open-source, browser-based tool that removes server-generated noise from Kubernetes and OpenShift YAML (`kubectl get ... -o yaml` / `oc get ... -o yaml`) so the result can be committed, shared or re-applied. It runs entirely in the browser: no backend, no uploads, no analytics, no cookies.
+
+Base URL: https://www.danifernandezs.com/kubestrip/
+
+### Key facts
+
+- Input: any Kubernetes or OpenShift YAML document with `apiVersion` and `kind`, including custom resources; multi-document YAML and `kind: List` / `*List` are supported; inputs are capped at 10 MB. Non-Kubernetes YAML is returned unchanged.
+- Default removal groups (all on): server metadata (`metadata.managedFields`, `uid`, `resourceVersion`, `generation`, `creationTimestamp`, `selfLink`) on objects and on the templates of eight workload kinds; the top-level `status` block; listed kubectl, Deployment and OpenShift tooling annotations from top-level `metadata.annotations`; `metadata.ownerReferences` and `metadata.finalizers`.
+- The eight workload kinds whose templates get server metadata removed are Deployment, DeploymentConfig, StatefulSet, DaemonSet, ReplicaSet, ReplicationController, Job and CronJob.
+- Not removed on purpose: `spec.clusterIP`, `spec.clusterIPs`, `spec.ports[].nodePort`, `spec.healthCheckNodePort`, and fields defaulted by Kubernetes. kubestrip is not a de-defaulting tool, admission validator or linter.
+- Comments are not preserved when Kubernetes objects are cleaned; output is re-serialized. Cleaning is idempotent.
+- License: Apache-2.0. Source: https://github.com/danifernandezs/kubestrip
+
+## Main page
+
+- [kubestrip web tool](https://www.danifernandezs.com/kubestrip/): live tool and canonical description.
+- [What kubestrip removes](https://www.danifernandezs.com/kubestrip/#what-it-removes): removal groups and supported workload kinds.
+- [How to clean a Kubernetes manifest](https://www.danifernandezs.com/kubestrip/#how-to): steps using kubectl or oc output.
+- [kubestrip vs kubectl-neat and yq](https://www.danifernandezs.com/kubestrip/#compare): honest comparison, including when not to use kubestrip.
+- [Limits and scope](https://www.danifernandezs.com/kubestrip/#limits): what is deliberately kept and what the tool does not validate.
+- [Privacy](https://www.danifernandezs.com/kubestrip/#privacy): what runs in the browser and what never leaves it.
+- [FAQ](https://www.danifernandezs.com/kubestrip/#faq): managedFields, status, privacy, OpenShift, CRDs and alternatives.
+
+## Documentation and source
+
+- [README](https://github.com/danifernandezs/kubestrip/blob/main/README.md): usage, removal rules, comparison, limits, FAQ, privacy, tests and project layout.
+- [GitHub repository](https://github.com/danifernandezs/kubestrip): source code, issues and releases (Apache-2.0).
+- [AGENTS.md](https://github.com/danifernandezs/kubestrip/blob/main/AGENTS.md): contributor and AI-coding-agent guidance for changing the codebase.
+
+## Alternatives
+
+- [kubectl-neat](https://github.com/itaysk/kubectl-neat): kubectl plugin/CLI that also removes Kubernetes-defaulted fields; its author describes it as unmaintained and feature-complete (latest release v2.0.4, July 2024).
+- [yq](https://github.com/mikefarah/yq): general-purpose command-line YAML/JSON/XML/CSV/TOML processor; use explicit delete expressions for manifest cleanup.
