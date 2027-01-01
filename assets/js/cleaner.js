@@ -36,6 +36,11 @@
 
   var OWNERSHIP_FIELDS = ['ownerReferences', 'finalizers'];
 
+  // Anchors and aliases are rare in Kubernetes manifests. Cap alias resolution
+  // at load time so a tiny alias bomb cannot burn memory; normal files with a
+  // handful of anchors stay well below this limit.
+  var MAX_ALIASES = 50;
+
   var TOOLING_ANNOTATIONS = [
     // kubectl
     'kubectl.kubernetes.io/last-applied-configuration',
@@ -264,7 +269,8 @@
     var parsed;
     try {
       parsed = jsyaml.loadAll(input, {
-        schema: jsyaml.CORE_SCHEMA || jsyaml.JSON_SCHEMA
+        schema: jsyaml.CORE_SCHEMA || jsyaml.JSON_SCHEMA,
+        maxAliases: MAX_ALIASES
       });
     } catch (err) {
       var mark = err && err.mark;
@@ -311,7 +317,9 @@
 
     var dumpOptions = {
       lineWidth: -1,
-      noRefs: true,
+      // Keep shared references as anchors/aliases instead of inlining them:
+      // inlining (noRefs: true) expands alias bombs into huge outputs.
+      noRefs: false,
       quoteStyle: 'double',
       forceQuotes: false,
       seqNoIndent: true
