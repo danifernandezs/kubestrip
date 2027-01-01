@@ -48,17 +48,16 @@
         "inLanguage": "en",
         "datePublished": "2027-01-01",
         "dateModified": "2027-01-01",
-        "author": { "@id": "https://www.danifernandezs.com/#person" },
+        "author": { "@id": "https://github.com/danifernandezs" },
         "mainEntityOfPage": { "@id": "https://www.danifernandezs.com/kubestrip/clean-kubernetes-yaml/#webpage" }
       },
       {
         "@type": "Person",
-        "@id": "https://www.danifernandezs.com/#person",
+        "@id": "https://github.com/danifernandezs",
         "name": "Daniel Fernández Santos",
-        "url": "https://www.danifernandezs.com/",
+        "url": "https://github.com/danifernandezs",
         "jobTitle": "Platform Engineer",
-        "knowsAbout": ["Kubernetes", "OpenShift", "GitOps", "Platform Engineering"],
-        "sameAs": ["https://github.com/danifernandezs"]
+        "knowsAbout": ["Kubernetes", "OpenShift", "GitOps", "Platform Engineering"]
       }
     ]
   }
@@ -79,7 +78,7 @@
 
       <p><a href="../">kubestrip</a> does this in your browser: paste or drop the output of <code>kubectl get ... -o yaml</code> or <code>oc get ... -o yaml</code>, choose which groups to remove, and copy or download the cleaned manifest. The YAML never leaves the page.</p>
 
-      <p class="notes-byline">Written by <a href="https://www.danifernandezs.com/" rel="author">Daniel Fernández Santos</a>, a platform engineer working with Kubernetes and OpenShift. Published and last reviewed: <time datetime="2027-01-01">January 1, 2027</time>. Source on <a href="https://github.com/danifernandezs/kubestrip">GitHub</a> under Apache-2.0.</p>
+      <p class="notes-byline">Written by <a href="https://github.com/danifernandezs" rel="author">Daniel Fernández Santos</a>, a platform engineer working with Kubernetes and OpenShift. Published and last reviewed: <time datetime="2027-01-01">January 1, 2027</time>. Source on <a href="https://github.com/danifernandezs/kubestrip">GitHub</a> under Apache-2.0.</p>
 
       <h2 id="what-kubectl-adds">What kubectl and oc add to exported YAML</h2>
       <p><code>kubectl get &lt;resource&gt; -o yaml</code> and <code>oc get &lt;resource&gt; -o yaml</code> return the live object as the API server sees it, not the manifest you wrote. Alongside your spec, the output carries server-managed metadata (<code>uid</code>, <code>resourceVersion</code>, <code>generation</code>, <code>creationTimestamp</code>, <code>selfLink</code>), <code>metadata.managedFields</code>, the top-level <code>status</code> block, ownership and lifecycle fields (<code>metadata.ownerReferences</code>, <code>metadata.finalizers</code>) and annotations added by kubectl, Deployment controllers and OpenShift.</p>
